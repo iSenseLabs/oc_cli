@@ -7,7 +7,8 @@ System Requirements
 --------------
 - UNIX server (oc_cli has not been tested on Windows yet)
 - OpenCart 2.2.0.0 to OpenCart 3
-- Opencart 3 - Just remove /system/config/oc_cli.php then rename /system/config/oc_cli_3.php to /system/config/oc_cli.php
+- OpenCart 3 is detected automatically and uses `system/config/oc_cli_3.php`, no renaming needed. If you renamed it earlier and then edited it, move your edits back to `oc_cli_3.php`, which now takes precedence
+- Tested with OpenCart 3.0.4.1 and 3.0.5.1 on PHP 8.4
 - Command line access to `php`. You can see if you have it by running `which php`
 - "cli" PHP Server API (SAPI)
 
@@ -50,9 +51,33 @@ $ php ./oc_cli.php admin module/test/cron_task
 $ php ./oc_cli.php catalog oc_cli/welcome/hello FooBar
 ```
 
+SEO URLs and cron
+--------------
+On OpenCart 3 the storefront (`catalog`) runs `startup/seo_url`, so links your controller builds with `$this->url->link()` are SEO URLs whenever SEO URLs are enabled in the store settings. The host name and scheme come from `config.php`.
+
+```
+*/15 * * * * cd /path/to/opencart && php oc_cli.php catalog oc_cli/my_task
+```
+
+Protect your controllers
+--------------
+Controllers placed in `catalog/controller/oc_cli/` are ordinary OpenCart controllers: without a check anyone can run them by opening `https://your-store/index.php?route=oc_cli/my_task`. The controllers shipped with oc_cli refuse such requests, and yours should do the same:
+
+```php
+class ControllerOcCliMyTask extends Controller {
+    public function index() {
+        if (!defined('OPENCART_CLI_MODE')) {
+            return new Action('error/not_found');
+        }
+
+        oc_cli_output('Done');
+    }
+}
+```
+
 Tips and tricks for developers
 --------------------------
-1. Note that oc_cli defines a constant called **OPENCART_CLI_MODE** which can be a boolean TRUE/FALSE. You can use this constant in your custom controllers to check if you are running in CLI mode. We strongly suggest you implement such a check in your controllers if you wish to avoid direct access from a web browser.
+1. Note that oc_cli defines a constant called **OPENCART_CLI_MODE** which can be a boolean TRUE/FALSE. You can use this constant in your custom controllers to check if you are running in CLI mode. Use it to refuse direct access from a web browser, see *Protect your controllers* above.
 
 2. As you see from the examples above, the entry point is a simple PHP file. To simplify your command line experience, you can create a BASH wrapper.
 
