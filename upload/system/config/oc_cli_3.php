@@ -36,6 +36,11 @@ $_['action_pre_action'] = array(
     'startup/event'
 );
 
+// SEO URLs in links built from CLI (feeds, sitemaps, emails). The admin application has no startup/seo_url.
+if (is_file(DIR_APPLICATION . 'controller/startup/seo_url.php')) {
+    $_['action_pre_action'][] = 'startup/seo_url';
+}
+
 // Actions
 $_['action_default']       = 'oc_cli/welcome';
 $_['action_router']        = 'oc_cli/router';
