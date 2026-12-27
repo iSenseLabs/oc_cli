@@ -14,7 +14,7 @@ System Requirements
 
 Installation
 --------------
-Just copy everything from the /upload directory to your OpenCart root directory. No original OpenCart files will be overwritten.
+Just copy everything from the /upload directory to your OpenCart root directory. No original OpenCart files will be overwritten. Then refresh modifications in the admin panel (**Extensions > Modifications > Refresh**) to close web access, see *Web access is blocked* below.
 
 Make sure to add execute permissions to the file oc_cli.php:
 
@@ -59,25 +59,15 @@ On OpenCart 3 the storefront (`catalog`) runs `startup/seo_url`, so links your c
 */15 * * * * cd /path/to/opencart && php oc_cli.php catalog oc_cli/my_task
 ```
 
-Protect your controllers
+Web access is blocked
 --------------
-Controllers placed in `catalog/controller/oc_cli/` are ordinary OpenCart controllers: without a check anyone can run them by opening `https://your-store/index.php?route=oc_cli/my_task`. The controllers shipped with oc_cli refuse such requests, and yours should do the same:
+Controllers in `catalog/controller/oc_cli/` would otherwise be ordinary OpenCart controllers: anyone could run them by opening `https://your-store/index.php?route=oc_cli/my_task`. `system/oc_cli.ocmod.xml` closes this in one place for every file in that directory, including your own, so they need no checks of their own.
 
-```php
-class ControllerOcCliMyTask extends Controller {
-    public function index() {
-        if (!defined('OPENCART_CLI_MODE')) {
-            return new Action('error/not_found');
-        }
-
-        oc_cli_output('Done');
-    }
-}
-```
+It is applied when modifications are refreshed: **Extensions > Modifications > Refresh** in the admin panel. Do it once after installing oc_cli. Until then the directory is reachable from the web.
 
 Tips and tricks for developers
 --------------------------
-1. Note that oc_cli defines a constant called **OPENCART_CLI_MODE** which can be a boolean TRUE/FALSE. You can use this constant in your custom controllers to check if you are running in CLI mode. Use it to refuse direct access from a web browser, see *Protect your controllers* above.
+1. Note that oc_cli defines a constant called **OPENCART_CLI_MODE** which can be a boolean TRUE/FALSE. You can use this constant in your custom controllers to check if you are running in CLI mode. Controllers outside `controller/oc_cli/` are not covered by *Web access is blocked* above, so check the constant there if they must not run from a browser.
 
 2. As you see from the examples above, the entry point is a simple PHP file. To simplify your command line experience, you can create a BASH wrapper.
 
