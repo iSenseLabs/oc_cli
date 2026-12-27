@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<modification>
+  <name>oc_cli: controller/oc_cli/ is command line only</name>
+  <code>oc_cli_web_guard</code>
+  <version>1.0</version>
+  <author>oc_cli</author>
+  <link>https://github.com/iSenseLabs/oc_cli</link>
+
+  <!--
+    Every controller is run by Action::execute(), so one check here covers all files in
+    controller/oc_cli/ (catalog and admin), including the ones you add later.
+  -->
+  <file path="system/engine/action.php">
+    <operation error="abort">
+      <search><![CDATA[if (substr($this->method, 0, 2) == '__') {]]></search>
+      <add position="before"><![CDATA[		// oc_cli: nothing from controller/oc_cli/ may run on a web request
+		if (!defined('OPENCART_CLI_MODE') && preg_match('#^/*oc_cli(/|$)#i', (string)$this->route)) {
+			return new \Exception('Error: Command line only!');
+		}
+
+]]></add>
+    </operation>
+  </file>
+</modification>

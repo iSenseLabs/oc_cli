@@ -72,7 +72,12 @@ if (!defined('DIR_APPLICATION')) {
 // Startup
 require_once(DIR_SYSTEM . 'startup.php');
 
-$application_config = 'oc_cli';
+// A config for the running OpenCart generation wins (system/config/oc_cli_3.php on 3.x), oc_cli.php otherwise
+$application_config = 'oc_cli_' . (int)VERSION;
+
+if (!is_file(DIR_SYSTEM . 'config/' . $application_config . '.php')) {
+    $application_config = 'oc_cli';
+}
 
 // Application
 require_once(DIR_SYSTEM . 'framework.php');
